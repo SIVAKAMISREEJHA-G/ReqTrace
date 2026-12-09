@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — ReqTrace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+<div class="auth-page">
+    <section class="auth-hero">
+        <div>
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:44px;">
+                <div style="width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,#6366f1,#4338ca); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px;">RT</div>
+                <div>
+                    <div style="font-size:19px; font-weight:700;">ReqTrace</div>
+                    <div style="font-size:12px; color:#94a3b8;">Requirements Traceability &amp; Test Coverage</div>
+                </div>
+            </div>
+            <h1 style="color:#fff; font-size:34px; line-height:1.2; max-width:480px; margin-bottom:16px;">
+                Built for Analysts and QA Engineers.
+            </h1>
+            <p style="color:#cbd5e1; font-size:15px; max-width:460px; line-height:1.6;">
+                Join your team to author versioned requirements, resolve clarifications, execute test suites, and track release readiness.
+            </p>
+        </div>
+        <div style="color:#94a3b8; font-size:13px;">
+            Role-based access control powered by Spring Security &amp; BCrypt.
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-card">
+            <h2 style="font-size:22px; margin-bottom:6px;">Create your account</h2>
+            <p class="text-muted" style="margin-bottom:22px;">Start tracking requirements and coverage</p>
+
+            <div id="regError" class="hidden" style="background:var(--danger-bg); color:var(--danger); border:1px solid var(--danger-border); padding:10px 12px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:16px;"></div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label" for="fullName">Full Name</label>
+                    <input class="input" id="fullName" type="text" placeholder="Alex Rivera" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <input class="input" id="username" type="text" placeholder="alex_qa" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">Work Email</label>
+                    <input class="input" id="email" type="email" placeholder="alex@company.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="role">Role</label>
+                    <select class="select" id="role">
+                        <option value="ANALYST">Business Analyst (ANALYST)</option>
+                        <option value="TESTER">QA Tester (TESTER)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input class="input" id="password" type="password" placeholder="Minimum 6 characters" required minlength="6">
+                </div>
+                <button type="submit" id="regBtn" class="btn btn-primary" style="width:100%; padding:10px;">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="text-muted" style="margin-top:18px; text-align:center; font-size:13px;">
+                Already have an account? <a href="/login.html" style="font-weight:600;">Sign in</a>
+            </p>
+        </div>
+    </section>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('regError');
+    const btn = document.getElementById('regBtn');
+    errBox.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = 'Creating account...';
+
+    try {
+        await api.post('/api/auth/register', {
+            fullName: document.getElementById('fullName').value.trim(),
+            username: document.getElementById('username').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            role: document.getElementById('role').value,
+            password: document.getElementById('password').value
+        });
+        window.location.href = '/login.html';
+    } catch (err) {
+        errBox.textContent = err.message || 'Registration failed';
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+    }
+});
+</script>
+</body>
+</html>

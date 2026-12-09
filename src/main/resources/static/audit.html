@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Log — ReqTrace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+                <h1 id="topbarTitle" class="topbar-title">Audit Log</h1>
+            </div>
+            <div class="topbar-right">
+                <button id="newUserBtn" class="btn btn-primary hidden">+ Create User</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <section id="adminUsersSection" class="card hidden" style="margin-bottom:20px;">
+                <div class="card-header">
+                    <h3 class="card-title">User &amp; Role Management (Admin)</h3>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h3 class="card-title">System Audit Trail</h3>
+                    <select id="entityTypeFilter" class="select" style="width:auto;">
+                        <option value="">All Entities</option>
+                        <option value="PROJECT">PROJECT</option>
+                        <option value="REQUIREMENT">REQUIREMENT</option>
+                        <option value="CLARIFICATION">CLARIFICATION</option>
+                        <option value="TEST_CASE">TEST_CASE</option>
+                        <option value="BUG">BUG</option>
+                        <option value="USER">USER</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Actor</th>
+                            <th>Entity</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                        </tr>
+                        </thead>
+                        <tbody id="auditTableBody">
+                        <tr><td colspan="5" class="empty-state">Loading audit log...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div id="userModal" class="modal-backdrop hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Create User</h3>
+            <button class="btn btn-ghost btn-sm" onclick="closeModal('userModal')">Close</button>
+        </div>
+        <form id="userForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="uFullName">Full Name</label>
+                    <input class="input" id="uFullName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="uUsername">Username</label>
+                    <input class="input" id="uUsername" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="uEmail">Email</label>
+                    <input class="input" id="uEmail" type="email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="uRole">Role</label>
+                    <select class="select" id="uRole">
+                        <option value="ANALYST">ANALYST</option>
+                        <option value="TESTER">TESTER</option>
+                        <option value="ADMIN">ADMIN</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="uPassword">Password</label>
+                    <input class="input" id="uPassword" type="password" required minlength="6">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('userModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create User</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const user = await initAppShell('audit', userTitle());
+    if (!user) return;
+
+    function userTitle() { return 'Governance & Audit Log'; }
+
+    document.getElementById('entityTypeFilter').addEventListener('change', loadAuditLog);
+    await loadAuditLog();
+
+    if (hasRole('ADMIN')) {
+        document.getElementById('adminUsersSection').classList.remove('hidden');
+        const btn = document.getElementById('newUserBtn');
+        btn.classList.remove('hidden');
+        btn.addEventListener('click', () => openModal('userModal'));
+        document.getElementById('userForm').addEventListener('submit', createAdminUser);
+        await loadUsers();
+    }
+});
+
+async function loadAuditLog() {
+    const type = document.getElementById('entityTypeFilter').value;
+    const qs = type ? `?entityType=${encodeURIComponent(type)}` : '';
+    const tbody = document.getElementById('auditTableBody');
+    try {
+        const logs = await api.get(`/api/audit${qs}`);
+        if (!logs.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No audit records found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = logs.map(l => `
+            <tr>
+                <td style="font-size:12px; white-space:nowrap;">${formatDate(l.performedAt)}</td>
+                <td class="mono">${escapeHtml(l.performedBy)}</td>
+                <td><span class="badge badge-neutral">${escapeHtml(l.entityType)}</span> <span class="mono">${escapeHtml(l.entityCode || '')}</span></td>
+                <td><span class="badge badge-primary">${escapeHtml(l.action)}</span></td>
+                <td>${escapeHtml(l.details)}</td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function loadUsers() {
+    const users = await api.get('/api/users');
+    const tbody = document.getElementById('usersTableBody');
+    tbody.innerHTML = users.map(u => `
+        <tr>
+            <td class="mono" style="font-weight:600;">${escapeHtml(u.username)}</td>
+            <td>${escapeHtml(u.fullName)}</td>
+            <td>${escapeHtml(u.email)}</td>
+            <td>
+                <select class="select" style="width:auto; padding:4px 8px; font-size:12px;" onchange="changeUserRole(${u.id}, this.value)">
+                    <option value="ADMIN" ${u.role === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+                    <option value="ANALYST" ${u.role === 'ANALYST' ? 'selected' : ''}>ANALYST</option>
+                    <option value="TESTER" ${u.role === 'TESTER' ? 'selected' : ''}>TESTER</option>
+                </select>
+            </td>
+            <td>${u.active ? '<span class="badge badge-success">ACTIVE</span>' : '<span class="badge badge-danger">DISABLED</span>'}</td>
+            <td>
+                <button class="btn btn-secondary btn-sm" onclick="toggleUserActive(${u.id}, ${!u.active})">
+                    ${u.active ? 'Deactivate' : 'Activate'}
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function changeUserRole(id, role) {
+    try {
+        await api.patch(`/api/users/${id}/role`, { role });
+        showToast(`Role updated to ${role}`);
+        await loadAuditLog();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function toggleUserActive(id, active) {
+    try {
+        await api.patch(`/api/users/${id}/status`, { active });
+        showToast(active ? 'User activated' : 'User deactivated');
+        await Promise.all([loadUsers(), loadAuditLog()]);
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function createAdminUser(e) {
+    e.preventDefault();
+    try {
+        await api.post('/api/users', {
+            fullName: document.getElementById('uFullName').value.trim(),
+            username: document.getElementById('uUsername').value.trim(),
+            email: document.getElementById('uEmail').value.trim(),
+            role: document.getElementById('uRole').value,
+            password: document.getElementById('uPassword').value
+        });
+        closeModal('userModal');
+        document.getElementById('userForm').reset();
+        showToast('User created');
+        await Promise.all([loadUsers(), loadAuditLog()]);
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+</script>
+</body>
+</html>

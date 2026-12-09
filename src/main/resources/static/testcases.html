@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Cases — ReqTrace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+                <h1 id="topbarTitle" class="topbar-title">Test Cases</h1>
+            </div>
+            <div class="topbar-right">
+                <button id="newTestBtn" class="btn btn-primary hidden">+ New Test Case</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <div class="card">
+                <div class="toolbar">
+                    <select id="projectFilter" class="select"></select>
+                    <select id="resultFilter" class="select">
+                        <option value="">All Results</option>
+                        <option value="PASS">PASS</option>
+                        <option value="FAIL">FAIL</option>
+                        <option value="NOT_RUN">NOT_RUN</option>
+                    </select>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Project</th>
+                            <th>Title &amp; Steps</th>
+                            <th>Linked Requirements</th>
+                            <th>Result</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody id="testCasesTableBody">
+                        <tr><td colspan="6" class="empty-state">Loading test cases...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div id="testModal" class="modal-backdrop hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="testModalTitle">New Test Case</h3>
+            <button class="btn btn-ghost btn-sm" onclick="closeModal('testModal')">Close</button>
+        </div>
+        <form id="testForm">
+            <div class="modal-body">
+                <input type="hidden" id="testId">
+                <div class="form-group">
+                    <label class="form-label" for="testProject">Project</label>
+                    <select class="select" id="testProject" required></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="testTitle">Title</label>
+                    <input class="input" id="testTitle" required maxlength="200" placeholder="Descriptive test case title">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="testSteps">Execution Steps</label>
+                    <textarea class="textarea" id="testSteps" rows="3" required placeholder="1. Step one&#10;2. Step two"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="testExpected">Expected Result</label>
+                    <textarea class="textarea" id="testExpected" rows="2" required placeholder="Expected system output"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="testResultStatus">Result Status</label>
+                    <select class="select" id="testResultStatus">
+                        <option value="NOT_RUN">NOT_RUN</option>
+                        <option value="PASS">PASS</option>
+                        <option value="FAIL">FAIL</option>
+                    </select>
+                </div>
+                <div class="form-group" id="linkReqsGroup">
+                    <label class="form-label" for="testReqLinks">Link to Requirements (Ctrl/Cmd+Click for multiple)</label>
+                    <select class="select" id="testReqLinks" multiple size="4"></select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('testModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Test Case</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/testcases.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coverage Dashboard — ReqTrace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+                <h1 id="topbarTitle" class="topbar-title">Coverage Dashboard</h1>
+            </div>
+            <div class="topbar-right">
+                <select id="projectFilter" class="select" aria-label="Filter by Project"></select>
+                <a href="/traceability.html" class="btn btn-secondary">View Matrix</a>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <section class="coverage-banner">
+                <div>
+                    <h2 id="coverageHeadline">Loading coverage summary...</h2>
+                    <p id="coverageSubline">Real-time metrics calculated from PostgreSQL/MySQL/H2 traceability queries.</p>
+                </div>
+                <div class="coverage-meter">
+                    <div style="font-size:26px; font-weight:700;" id="coveragePercentText">0%</div>
+                    <div style="font-size:12px; color:#c7d2fe;">Requirement Test Coverage</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="coverageProgressBar" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <span class="kpi-label">Total Requirements</span>
+                    <span class="kpi-value" id="kpiTotalReqs">0</span>
+                    <span class="kpi-sub">Active specification items</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Covered</span>
+                    <span class="kpi-value" style="color:var(--success);" id="kpiCoveredReqs">0</span>
+                    <span class="kpi-sub">Linked to &ge;1 test case</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Uncovered</span>
+                    <span class="kpi-value" style="color:var(--warning);" id="kpiUncoveredReqs">0</span>
+                    <span class="kpi-sub">Missing test coverage</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Tests Passed</span>
+                    <span class="kpi-value" style="color:var(--info);" id="kpiTestsPassedPct">0%</span>
+                    <span class="kpi-sub" id="kpiTestsPassedSub">0 of 0 passing</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Open Bugs</span>
+                    <span class="kpi-value" style="color:var(--danger);" id="kpiOpenBugs">0</span>
+                    <span class="kpi-sub" id="kpiBugsSub">0 fixed / 0 closed</span>
+                </div>
+            </section>
+
+            <section class="grid-3" style="margin-bottom:20px;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Requirement Coverage</h3>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="coverageDoughnutChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Requirements by Status</h3>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="statusBarChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Test Execution Results</h3>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="testResultsChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Uncovered Requirements (Action Required)</h3>
+                        <p class="text-muted" style="font-size:12.5px;">Requirements without any linked test cases cannot transition to VERIFIED.</p>
+                    </div>
+                    <a href="/testcases.html" class="btn btn-primary btn-sm">Link Test Cases</a>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Project</th>
+                            <th>Title</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody id="uncoveredTableBody">
+                        <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

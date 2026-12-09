@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requirements — ReqTrace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+                <h1 id="topbarTitle" class="topbar-title">Requirements</h1>
+            </div>
+            <div class="topbar-right">
+                <button id="newReqBtn" class="btn btn-primary hidden">+ New Requirement</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <div class="card">
+                <div class="toolbar">
+                    <select id="projectFilter" class="select"></select>
+                    <select id="statusFilter" class="select">
+                        <option value="">All Statuses</option>
+                        <option value="DRAFT">DRAFT</option>
+                        <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+                        <option value="APPROVED">APPROVED</option>
+                        <option value="IMPLEMENTED">IMPLEMENTED</option>
+                        <option value="VERIFIED">VERIFIED</option>
+                    </select>
+                    <select id="priorityFilter" class="select">
+                        <option value="">All Priorities</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="LOW">LOW</option>
+                    </select>
+                    <input id="keywordFilter" class="input search-input" type="search" placeholder="Search REQ ID, title, or keyword...">
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Project</th>
+                            <th>Title</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Ver</th>
+                            <th>Tests</th>
+                            <th>Bugs</th>
+                            <th>Health</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody id="requirementsTableBody">
+                        <tr><td colspan="10" class="empty-state">Loading requirements...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div id="reqModal" class="modal-backdrop hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="reqModalTitle">New Requirement</h3>
+            <button class="btn btn-ghost btn-sm" onclick="closeModal('reqModal')">Close</button>
+        </div>
+        <form id="reqForm">
+            <div class="modal-body">
+                <input type="hidden" id="reqId">
+                <div class="form-group">
+                    <label class="form-label" for="reqProject">Project</label>
+                    <select class="select" id="reqProject" required></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reqTitle">Title</label>
+                    <input class="input" id="reqTitle" required maxlength="200" placeholder="Short, unambiguous requirement title">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reqPriority">Priority</label>
+                    <select class="select" id="reqPriority" required>
+                        <option value="HIGH">HIGH</option>
+                        <option value="MEDIUM" selected>MEDIUM</option>
+                        <option value="LOW">LOW</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reqDesc">Description</label>
+                    <textarea class="textarea" id="reqDesc" rows="4" required placeholder="Acceptance criteria and detailed behavior"></textarea>
+                </div>
+                <div class="form-group hidden" id="changeSummaryGroup">
+                    <label class="form-label" for="reqChangeSummary">Version Change Summary</label>
+                    <input class="input" id="reqChangeSummary" placeholder="Describe what changed in this version">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('reqModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Requirement</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/requirements.js"></script>
+</body>
+</html>

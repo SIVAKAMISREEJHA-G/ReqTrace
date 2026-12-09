@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requirement Detail — ReqTrace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+                <a href="/requirements.html" class="btn btn-ghost btn-sm">&larr; Back</a>
+                <h1 id="topbarTitle" class="topbar-title">Requirement Detail</h1>
+            </div>
+            <div class="topbar-right">
+                <button id="editReqBtn" class="btn btn-secondary hidden">Edit Requirement</button>
+                <button id="linkTestBtn" class="btn btn-primary hidden">+ Link Test Case</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <div class="card" style="margin-bottom:20px;">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-bottom:12px;">
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <span id="detailCode" class="badge badge-primary mono">REQ-000</span>
+                        <span id="detailProject" class="badge badge-neutral">PROJECT</span>
+                        <span id="detailPriority"></span>
+                        <span id="detailStatus"></span>
+                        <span id="detailHealth"></span>
+                        <span id="detailVersion" class="badge badge-neutral mono">v1</span>
+                    </div>
+                    <span id="detailMeta" class="text-muted" style="font-size:12px;"></span>
+                </div>
+                <h2 id="detailTitle" style="font-size:21px; margin-bottom:10px;">Loading...</h2>
+                <p id="detailDescription" class="text-secondary" style="white-space:pre-line; line-height:1.65; margin-bottom:18px;"></p>
+
+                <div style="padding-top:14px; border-top:1px solid var(--border-color);">
+                    <div class="form-label" style="margin-bottom:8px;">Status Workflow (Click next stage to transition)</div>
+                    <div id="statusStepper" class="stepper"></div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:20px;">
+                <section class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Linked Test Cases</h3>
+                        <span id="linkedTestsCount" class="badge badge-neutral">0</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                            <tr><th>Code</th><th>Title</th><th>Result</th><th>Action</th></tr>
+                            </thead>
+                            <tbody id="linkedTestsBody">
+                            <tr><td colspan="4" class="empty-state">No linked test cases.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Linked Bugs</h3>
+                        <button id="reportBugBtn" class="btn btn-danger btn-sm hidden">+ Report Bug</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                            <tr><th>Code</th><th>Title</th><th>Severity</th><th>Status</th></tr>
+                            </thead>
+                            <tbody id="linkedBugsBody">
+                            <tr><td colspan="4" class="empty-state">No bugs reported.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div class="grid-2">
+                <section class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Clarifications Thread</h3>
+                    </div>
+                    <div id="clarificationsList" style="display:flex; flex-direction:column; gap:12px; margin-bottom:16px;"></div>
+                    <form id="askClarificationForm" style="display:flex; gap:8px;">
+                        <input class="input" id="newQuestionInput" placeholder="Raise a clarification question on this requirement..." required>
+                        <button type="submit" class="btn btn-primary btn-sm">Ask</button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Version History</h3>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                            <tr><th>Ver</th><th>Title &amp; Description Snapshot</th><th>Changed By</th><th>Time</th></tr>
+                            </thead>
+                            <tbody id="versionHistoryBody">
+                            <tr><td colspan="4" class="empty-state">Loading history...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Edit Requirement Modal -->
+<div id="editReqModal" class="modal-backdrop hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Edit Requirement (New Version)</h3>
+            <button class="btn btn-ghost btn-sm" onclick="closeModal('editReqModal')">Close</button>
+        </div>
+        <form id="editReqForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="editTitle">Title</label>
+                    <input class="input" id="editTitle" required maxlength="200">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editPriority">Priority</label>
+                    <select class="select" id="editPriority" required>
+                        <option value="HIGH">HIGH</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="LOW">LOW</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editDescription">Description</label>
+                    <textarea class="textarea" id="editDescription" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editChangeSummary">Change Summary</label>
+                    <input class="input" id="editChangeSummary" placeholder="Reason for revision">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('editReqModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save New Version</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Link Test Case Modal -->
+<div id="linkTestModal" class="modal-backdrop hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Link Existing Test Case</h3>
+            <button class="btn btn-ghost btn-sm" onclick="closeModal('linkTestModal')">Close</button>
+        </div>
+        <form id="linkTestForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="availableTestSelect">Select Test Case</label>
+                    <select class="select" id="availableTestSelect" required></select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('linkTestModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Link Test Case</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+const reqId = new URLSearchParams(window.location.search).get('id');
+let currentReq = null;
+const WORKFLOW = ['DRAFT', 'UNDER_REVIEW', 'APPROVED', 'IMPLEMENTED', 'VERIFIED'];
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const user = await initAppShell('requirements', 'Requirement Detail');
+    if (!user) return;
+    if (!reqId) {
+        window.location.href = '/requirements.html';
+        return;
+    }
+
+    if (hasRole('ADMIN', 'ANALYST')) {
+        document.getElementById('editReqBtn').classList.remove('hidden');
+        document.getElementById('editReqBtn').addEventListener('click', () => {
+            document.getElementById('editTitle').value = currentReq.title;
+            document.getElementById('editPriority').value = currentReq.priority;
+            document.getElementById('editDescription').value = currentReq.description;
+            document.getElementById('editChangeSummary').value = '';
+            openModal('editReqModal');
+        });
+    }
+
+    if (hasRole('ADMIN', 'ANALYST', 'TESTER')) {
+        document.getElementById('linkTestBtn').classList.remove('hidden');
+        document.getElementById('linkTestBtn').addEventListener('click', openLinkModal);
+    }
+
+    if (hasRole('ADMIN', 'TESTER')) {
+        const bugBtn = document.getElementById('reportBugBtn');
+        bugBtn.classList.remove('hidden');
+        bugBtn.addEventListener('click', () => {
+            window.location.href = `/bugs.html?reqId=${reqId}`;
+        });
+    }
+
+    document.getElementById('editReqForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            await api.put(`/api/requirements/${reqId}`, {
+                projectId: currentReq.projectId,
+                title: document.getElementById('editTitle').value.trim(),
+                priority: document.getElementById('editPriority').value,
+                description: document.getElementById('editDescription').value.trim(),
+                changeSummary: document.getElementById('editChangeSummary').value.trim()
+            });
+            closeModal('editReqModal');
+            showToast('Requirement updated & new version created');
+            await loadAllDetails();
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
+
+    document.getElementById('linkTestForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const tcId = document.getElementById('availableTestSelect').value;
+        try {
+            await api.post(`/api/requirements/${reqId}/testcases/${tcId}`, {});
+            closeModal('linkTestModal');
+            showToast('Test case linked');
+            await loadAllDetails();
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
+
+    document.getElementById('askClarificationForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('newQuestionInput');
+        const q = input.value.trim();
+        if (!q) return;
+        try {
+            await api.post(`/api/requirements/${reqId}/clarifications`, { question: q });
+            input.value = '';
+            showToast('Clarification posted');
+            await loadClarifications();
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
+
+    await loadAllDetails();
+});
+
+async function loadAllDetails() {
+    await Promise.all([
+        loadRequirement(),
+        loadLinkedTests(),
+        loadLinkedBugs(),
+        loadClarifications(),
+        loadVersionHistory()
+    ]);
+}
+
+async function loadRequirement() {
+    currentReq = await api.get(`/api/requirements/${reqId}`);
+    document.getElementById('topbarTitle').textContent = `${currentReq.reqCode} — Requirement Detail`;
+    document.getElementById('detailCode').textContent = currentReq.reqCode;
+    document.getElementById('detailProject').textContent = `${currentReq.projectKey} — ${currentReq.projectName}`;
+    document.getElementById('detailPriority').innerHTML = statusBadge(currentReq.priority);
+    document.getElementById('detailStatus').innerHTML = statusBadge(currentReq.status);
+    document.getElementById('detailHealth').innerHTML = statusBadge(currentReq.coverageHealth);
+    document.getElementById('detailVersion').textContent = `v${currentReq.currentVersion}`;
+    document.getElementById('detailTitle').textContent = currentReq.title;
+    document.getElementById('detailDescription').textContent = currentReq.description;
+    document.getElementById('detailMeta').textContent = `Created by ${currentReq.createdBy} • Updated ${formatDate(currentReq.updatedAt)}`;
+
+    renderStepper(currentReq.status);
+}
+
+function renderStepper(currentStatus) {
+    const canTransition = hasRole('ADMIN', 'ANALYST');
+    const idx = WORKFLOW.indexOf(currentStatus);
+    const allowedNext = new Set();
+    if (canTransition) {
+        if (idx + 1 < WORKFLOW.length) allowedNext.add(WORKFLOW[idx + 1]);
+        if (idx - 1 >= 0) allowedNext.add(WORKFLOW[idx - 1]);
+    }
+    const stepper = document.getElementById('statusStepper');
+    stepper.innerHTML = WORKFLOW.map((st, i) => {
+        const isCurrent = st === currentStatus;
+        const isActionable = allowedNext.has(st);
+        const cls = isCurrent ? 'current' : (isActionable ? 'actionable' : '');
+        const onclick = isActionable ? `onclick="transitionStatus('${st}')"` : '';
+        return `${i > 0 ? '<span class="text-muted">&rarr;</span>' : ''}<button type="button" class="step-pill ${cls}" ${onclick}>${st}</button>`;
+    }).join('');
+}
+
+async function transitionStatus(targetStatus) {
+    try {
+        await api.patch(`/api/requirements/${reqId}/status`, { status: targetStatus });
+        showToast(`Status updated to ${targetStatus}`);
+        await loadAllDetails();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function loadLinkedTests() {
+    const tests = await api.get(`/api/requirements/${reqId}/testcases`);
+    document.getElementById('linkedTestsCount').textContent = tests.length;
+    const tbody = document.getElementById('linkedTestsBody');
+    if (!tests.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No linked test cases yet.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = tests.map(t => `
+        <tr>
+            <td class="mono">${escapeHtml(t.tcCode)}</td>
+            <td>${escapeHtml(t.title)}</td>
+            <td>${statusBadge(t.resultStatus)}</td>
+            <td>
+                ${hasRole('ADMIN', 'ANALYST', 'TESTER')
+                    ? `<button class="btn btn-ghost btn-sm" onclick="unlinkTest(${t.id})">Unlink</button>`
+                    : '—'}
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function unlinkTest(tcId) {
+    try {
+        await api.del(`/api/requirements/${reqId}/testcases/${tcId}`);
+        showToast('Test case unlinked');
+        await loadAllDetails();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function openLinkModal() {
+    const [allTests, linkedTests] = await Promise.all([
+        api.get(`/api/testcases?projectId=${currentReq.projectId}`),
+        api.get(`/api/requirements/${reqId}/testcases`)
+    ]);
+    const linkedIds = new Set(linkedTests.map(t => t.id));
+    const available = allTests.filter(t => !linkedIds.has(t.id));
+    const sel = document.getElementById('availableTestSelect');
+    if (!available.length) {
+        sel.innerHTML = '<option value="">No unlinked test cases in this project</option>';
+    } else {
+        sel.innerHTML = available.map(t =>
+            `<option value="${t.id}">${escapeHtml(t.tcCode)} — ${escapeHtml(t.title)} (${t.resultStatus})</option>`
+        ).join('');
+    }
+    openModal('linkTestModal');
+}
+
+async function loadLinkedBugs() {
+    const bugs = await api.get(`/api/requirements/${reqId}/bugs`);
+    const tbody = document.getElementById('linkedBugsBody');
+    if (!bugs.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No bugs reported against this requirement.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = bugs.map(b => `
+        <tr>
+            <td class="mono">${escapeHtml(b.bugCode)}</td>
+            <td>${escapeHtml(b.title)}</td>
+            <td>${statusBadge(b.severity)}</td>
+            <td>${statusBadge(b.status)}</td>
+        </tr>
+    `).join('');
+}
+
+async function loadClarifications() {
+    const items = await api.get(`/api/requirements/${reqId}/clarifications`);
+    const container = document.getElementById('clarificationsList');
+    if (!items.length) {
+        container.innerHTML = '<div class="empty-state" style="padding:16px;">No clarifications raised yet.</div>';
+        return;
+    }
+    const canAnswer = hasRole('ADMIN', 'ANALYST');
+    container.innerHTML = items.map(c => `
+        <div style="border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:12px; background:var(--bg-canvas);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:12px; font-weight:600;">Asked by ${escapeHtml(c.askedBy)} • ${formatDate(c.askedAt)}</span>
+                ${statusBadge(c.status)}
+            </div>
+            <p style="font-weight:500; margin-bottom:8px;">Q: ${escapeHtml(c.question)}</p>
+            ${c.answer ? `
+                <div style="background:#fff; border-left:3px solid var(--info); padding:8px 10px; border-radius:4px; margin-bottom:8px;">
+                    <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:3px;">Answered by ${escapeHtml(c.answeredBy)} • ${formatDate(c.answeredAt)}</div>
+                    <p>${escapeHtml(c.answer)}</p>
+                </div>
+            ` : ''}
+            ${canAnswer && c.status !== 'CLOSED' ? `
+                <div style="display:flex; gap:6px; align-items:center; margin-top:6px;">
+                    <input class="input" id="ans_${c.id}" placeholder="Write answer..." value="${escapeHtml(c.answer || '')}" style="padding:5px 9px; font-size:12.5px;">
+                    <button class="btn btn-primary btn-sm" onclick="submitAnswer(${c.id})">Answer</button>
+                    ${c.status === 'ANSWERED' ? `<button class="btn btn-secondary btn-sm" onclick="closeClarification(${c.id})">Close</button>` : ''}
+                </div>
+            ` : ''}
+        </div>
+    `).join('');
+}
+
+async function submitAnswer(id) {
+    const val = document.getElementById(`ans_${id}`).value.trim();
+    if (!val) return showToast('Answer cannot be empty', 'warning');
+    try {
+        await api.put(`/api/clarifications/${id}/answer`, { answer: val });
+        showToast('Clarification answered');
+        await loadClarifications();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function closeClarification(id) {
+    try {
+        await api.patch(`/api/clarifications/${id}/close`, {});
+        showToast('Clarification closed');
+        await loadClarifications();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function loadVersionHistory() {
+    const versions = await api.get(`/api/requirements/${reqId}/versions`);
+    const tbody = document.getElementById('versionHistoryBody');
+    if (!versions.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No version snapshots.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = versions.map(v => `
+        <tr>
+            <td class="mono"><span class="badge badge-primary">v${v.versionNumber}</span></td>
+            <td>
+                <div style="font-weight:600;">${escapeHtml(v.title)}</div>
+                <div class="text-secondary" style="font-size:12.5px; margin-top:3px;">${escapeHtml(v.description)}</div>
+                <div style="margin-top:5px;">${statusBadge(v.priority)} ${statusBadge(v.status)} <span class="text-muted" style="font-size:11.5px;">${escapeHtml(v.changeSummary || '')}</span></div>
+            </td>
+            <td>${escapeHtml(v.changedBy)}</td>
+            <td style="font-size:12px;">${formatDate(v.changedAt)}</td>
+        </tr>
+    `).join('');
+}
+</script>
+</body>
+</html>

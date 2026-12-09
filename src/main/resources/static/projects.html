@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects — ReqTrace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+                <h1 id="topbarTitle" class="topbar-title">Projects</h1>
+            </div>
+            <div class="topbar-right">
+                <button id="newProjectBtn" class="btn btn-primary hidden">+ New Project</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <div id="projectsGrid" class="grid-2">
+                <div class="card empty-state">Loading projects...</div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div id="projectModal" class="modal-backdrop hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="projectModalTitle">Create Project</h3>
+            <button class="btn btn-ghost btn-sm" onclick="closeModal('projectModal')">Close</button>
+        </div>
+        <form id="projectForm">
+            <div class="modal-body">
+                <input type="hidden" id="projectId">
+                <div class="form-group">
+                    <label class="form-label" for="projectKey">Project Key</label>
+                    <input class="input mono" id="projectKey" placeholder="e.g. BILLING" required maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="projectName">Project Name</label>
+                    <input class="input" id="projectName" placeholder="e.g. Billing & Subscription Engine" required maxlength="150">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="projectDesc">Description</label>
+                    <textarea class="textarea" id="projectDesc" rows="3" placeholder="Scope and goals of this project"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('projectModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Project</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const user = await initAppShell('projects', 'Projects');
+    if (!user) return;
+
+    if (hasRole('ADMIN', 'ANALYST')) {
+        const btn = document.getElementById('newProjectBtn');
+        btn.classList.remove('hidden');
+        btn.addEventListener('click', () => {
+            document.getElementById('projectId').value = '';
+            document.getElementById('projectKey').value = '';
+            document.getElementById('projectName').value = '';
+            document.getElementById('projectDesc').value = '';
+            document.getElementById('projectModalTitle').textContent = 'Create Project';
+            openModal('projectModal');
+        });
+    }
+
+    document.getElementById('projectForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('projectId').value;
+        const payload = {
+            projectKey: document.getElementById('projectKey').value.trim(),
+            name: document.getElementById('projectName').value.trim(),
+            description: document.getElementById('projectDesc').value.trim()
+        };
+        try {
+            if (id) {
+                await api.put(`/api/projects/${id}`, payload);
+                showToast('Project updated');
+            } else {
+                await api.post('/api/projects', payload);
+                showToast('Project created');
+            }
+            closeModal('projectModal');
+            await loadProjects();
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
+
+    await loadProjects();
+});
+
+async function loadProjects() {
+    const grid = document.getElementById('projectsGrid');
+    try {
+        const projects = await api.get('/api/projects');
+        if (!projects.length) {
+            grid.innerHTML = '<div class="card empty-state">No projects found.</div>';
+            return;
+        }
+        grid.innerHTML = projects.map(p => `
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <span class="badge badge-primary mono">${escapeHtml(p.projectKey)}</span>
+                        <span class="text-muted" style="font-size:12px;">${p.requirementCount} requirements</span>
+                    </div>
+                    <h3 style="font-size:17px; margin-bottom:6px;">${escapeHtml(p.name)}</h3>
+                    <p class="text-secondary" style="font-size:13.5px;">${escapeHtml(p.description || 'No description provided.')}</p>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid var(--border-color);">
+                    <span class="text-muted" style="font-size:12px;">Owner: ${escapeHtml(p.createdBy)} • ${formatDate(p.createdAt)}</span>
+                    <div style="display:flex; gap:8px;">
+                        <a href="/requirements.html" onclick="setSelectedProjectId(${p.id})" class="btn btn-secondary btn-sm">Requirements</a>
+                        ${hasRole('ADMIN', 'ANALYST') ? `<button class="btn btn-ghost btn-sm" onclick='editProject(${JSON.stringify(p)})'>Edit</button>` : ''}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+function editProject(p) {
+    document.getElementById('projectId').value = p.id;
+    document.getElementById('projectKey').value = p.projectKey;
+    document.getElementById('projectName').value = p.name;
+    document.getElementById('projectDesc').value = p.description || '';
+    document.getElementById('projectModalTitle').textContent = `Edit ${p.projectKey}`;
+    openModal('projectModal');
+}
+</script>
+</body>
+</html>

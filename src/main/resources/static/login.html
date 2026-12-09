@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — ReqTrace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+<div class="auth-page">
+    <section class="auth-hero">
+        <div>
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:44px;">
+                <div style="width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,#6366f1,#4338ca); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px;">RT</div>
+                <div>
+                    <div style="font-size:19px; font-weight:700; letter-spacing:-0.02em;">ReqTrace</div>
+                    <div style="font-size:12px; color:#94a3b8;">Requirements Traceability &amp; Test Coverage</div>
+                </div>
+            </div>
+            <h1 style="color:#fff; font-size:34px; line-height:1.2; max-width:480px; margin-bottom:16px;">
+                Ship with 100% requirement traceability.
+            </h1>
+            <p style="color:#cbd5e1; font-size:15px; max-width:460px; line-height:1.6;">
+                Connect product specifications, clarifications, test execution, and defect tracking in one unified QA governance workspace.
+            </p>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:22px; max-width:480px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span style="font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:#a5b4fc; font-weight:600;">Live Verification Gate</span>
+                <span class="badge badge-success" style="background:rgba(16,185,129,0.18); color:#6ee7b7; border-color:rgba(16,185,129,0.35);">Enforced</span>
+            </div>
+            <div class="mono" style="font-size:12.5px; color:#e2e8f0; line-height:1.7;">
+                REQ-001 -> TC-001 (PASS), TC-002 (PASS) -> VERIFIED<br>
+                REQ-003 -> TC-004 (FAIL) + BUG-001 (OPEN) -> FAILING<br>
+                REQ-015 -> No linked tests -> UNCOVERED
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-card">
+            <h2 style="font-size:22px; margin-bottom:6px;">Welcome back</h2>
+            <p class="text-muted" style="margin-bottom:22px;">Sign in to your ReqTrace workspace</p>
+
+            <div id="authError" class="hidden" style="background:var(--danger-bg); color:var(--danger); border:1px solid var(--danger-border); padding:10px 12px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:16px;"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <input class="input" id="username" name="username" type="text" placeholder="e.g. analyst" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input class="input" id="password" name="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+                <button type="submit" id="loginBtn" class="btn btn-primary" style="width:100%; padding:10px;">
+                    Sign In
+                </button>
+            </form>
+
+            <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-color);">
+                <div class="form-label" style="margin-bottom:4px;">Quick Fill Demo Accounts</div>
+                <div class="demo-pills">
+                    <button type="button" class="demo-pill" data-user="admin" data-pass="Admin@123">Admin</button>
+                    <button type="button" class="demo-pill" data-user="analyst" data-pass="Analyst@123">Analyst</button>
+                    <button type="button" class="demo-pill" data-user="tester" data-pass="Tester@123">Tester</button>
+                </div>
+            </div>
+
+            <p class="text-muted" style="margin-top:18px; text-align:center; font-size:13px;">
+                Need an account? <a href="/register.html" style="font-weight:600;">Create account</a>
+            </p>
+        </div>
+    </section>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+document.querySelectorAll('.demo-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.getElementById('username').value = btn.dataset.user;
+        document.getElementById('password').value = btn.dataset.pass;
+    });
+});
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('authError');
+    const btn = document.getElementById('loginBtn');
+    errBox.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
+
+    try {
+        await api.post('/api/auth/login', {
+            username: document.getElementById('username').value.trim(),
+            password: document.getElementById('password').value
+        });
+        window.location.href = '/dashboard.html';
+    } catch (err) {
+        errBox.textContent = err.message || 'Invalid credentials';
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+    }
+});
+</script>
+</body>
+</html>

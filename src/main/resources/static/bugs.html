@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bugs &amp; Defects — ReqTrace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+                <h1 id="topbarTitle" class="topbar-title">Bugs &amp; Defects</h1>
+            </div>
+            <div class="topbar-right">
+                <button id="newBugBtn" class="btn btn-danger hidden">+ Report Bug</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <div class="card">
+                <div class="toolbar">
+                    <select id="projectFilter" class="select"></select>
+                    <select id="statusFilter" class="select">
+                        <option value="">All Statuses</option>
+                        <option value="OPEN">OPEN</option>
+                        <option value="FIXED">FIXED</option>
+                        <option value="CLOSED">CLOSED</option>
+                    </select>
+                    <select id="severityFilter" class="select">
+                        <option value="">All Severities</option>
+                        <option value="CRITICAL">CRITICAL</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="LOW">LOW</option>
+                    </select>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Title &amp; Description</th>
+                            <th>Requirement</th>
+                            <th>Test Case</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Reported</th>
+                        </tr>
+                        </thead>
+                        <tbody id="bugsTableBody">
+                        <tr><td colspan="7" class="empty-state">Loading bugs...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div id="bugModal" class="modal-backdrop hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Report New Bug</h3>
+            <button class="btn btn-ghost btn-sm" onclick="closeModal('bugModal')">Close</button>
+        </div>
+        <form id="bugForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="bugTitle">Bug Title</label>
+                    <input class="input" id="bugTitle" required maxlength="200" placeholder="Concise summary of the defect">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="bugSeverity">Severity</label>
+                    <select class="select" id="bugSeverity" required>
+                        <option value="CRITICAL">CRITICAL</option>
+                        <option value="HIGH" selected>HIGH</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="LOW">LOW</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="bugReq">Linked Requirement</label>
+                    <select class="select" id="bugReq" required></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="bugTestCase">Linked Test Case (Optional)</label>
+                    <select class="select" id="bugTestCase"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="bugDesc">Description / Reproduction</label>
+                    <textarea class="textarea" id="bugDesc" rows="3" placeholder="Steps to reproduce and actual vs expected behavior"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('bugModal')">Cancel</button>
+                <button type="submit" class="btn btn-danger">Submit Bug</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/bugs.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traceability Matrix — ReqTrace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+                <h1 id="topbarTitle" class="topbar-title">Traceability Matrix</h1>
+            </div>
+            <div class="topbar-right">
+                <button id="exportCsvBtn" class="btn btn-primary">Export CSV</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <div class="card">
+                <div class="toolbar" style="justify-content:space-between;">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <select id="projectFilter" class="select"></select>
+                        <select id="healthFilter" class="select">
+                            <option value="">All Health States</option>
+                            <option value="VERIFIED">VERIFIED</option>
+                            <option value="COVERED">COVERED</option>
+                            <option value="UNCOVERED">UNCOVERED</option>
+                            <option value="FAILING">FAILING</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12px;">
+                        <span class="badge badge-success">Green = Covered / Verified</span>
+                        <span class="badge badge-warning">Amber = Uncovered</span>
+                        <span class="badge badge-danger">Red = Failing / Open Bug</span>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Requirement</th>
+                            <th>Priority / Status</th>
+                            <th>Linked Test Cases</th>
+                            <th>Linked Bugs</th>
+                            <th>Matrix Health</th>
+                        </tr>
+                        </thead>
+                        <tbody id="matrixBody">
+                        <tr><td colspan="5" class="empty-state">Loading traceability matrix...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/traceability.js"></script>
+</body>
+</html>
