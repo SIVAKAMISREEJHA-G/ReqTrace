@@ -101,18 +101,6 @@ erDiagram
 
 ---
 
-## 📸 Screenshots
-
-| Dashboard | Traceability Matrix |
-|---|---|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Matrix](docs/screenshots/matrix.png) |
-
-| Requirements | Requirement Detail |
-|---|---|
-| ![Requirements](docs/screenshots/requirements.png) | ![Detail](docs/screenshots/detail.png) |
-
----
-
 ## 🚀 Quick Start
 
 ```bash
