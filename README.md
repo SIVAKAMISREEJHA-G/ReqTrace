@@ -180,6 +180,6 @@ ReqTrace/
 ## 👩‍💻 Author
 
 **Your Name**
-🔗 [GitHub](https://github.com/YOUR_USERNAME) • 💼 [LinkedIn](https://www.linkedin.com/in/YOUR_PROFILE)
+🔗 [GitHub](https://github.com/SIVAKAMISREEJHA-G) • 💼 [LinkedIn](https://www.linkedin.com/in/sivakami-sreejha-g-b19b17290/)
 
 ⭐ If you like this project, give it a star!
