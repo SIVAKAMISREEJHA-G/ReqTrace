@@ -1,0 +1,128 @@
+reqtrace/
+├── pom.xml
+├── README.md
+├── HOW_TO_RUN.md
+├── .gitignore
+│
+├── database/
+│   ├── schema.sql
+│   ├── data.sql
+│   └── er-diagram.png
+│
+├── docs/
+│   ├── API.md
+│   ├── ARCHITECTURE.md
+│   ├── LLD.md
+│   └── screenshots/
+│
+├── src/
+│   ├── main/
+│   │   ├── java/com/reqtrace/
+│   │   │   ├── ReqTraceApplication.java
+│   │   │   │
+│   │   │   ├── config/
+│   │   │   │   ├── SecurityConfig.java
+│   │   │   │   └── DataLoader.java
+│   │   │   │
+│   │   │   ├── controller/
+│   │   │   │   ├── AuthController.java
+│   │   │   │   ├── ProjectController.java
+│   │   │   │   ├── RequirementController.java
+│   │   │   │   ├── ClarificationController.java
+│   │   │   │   ├── TestCaseController.java
+│   │   │   │   ├── BugController.java
+│   │   │   │   ├── TraceabilityController.java
+│   │   │   │   ├── DashboardController.java
+│   │   │   │   ├── ExportController.java
+│   │   │   │   └── AuditController.java
+│   │   │   │
+│   │   │   ├── service/
+│   │   │   │   ├── AuthService.java
+│   │   │   │   ├── ProjectService.java
+│   │   │   │   ├── RequirementService.java
+│   │   │   │   ├── VersionService.java
+│   │   │   │   ├── ClarificationService.java
+│   │   │   │   ├── TestCaseService.java
+│   │   │   │   ├── BugService.java
+│   │   │   │   ├── CoverageService.java
+│   │   │   │   ├── CsvExportService.java
+│   │   │   │   └── AuditService.java
+│   │   │   │
+│   │   │   ├── repository/
+│   │   │   │   ├── UserRepository.java
+│   │   │   │   ├── ProjectRepository.java
+│   │   │   │   ├── RequirementRepository.java
+│   │   │   │   ├── RequirementVersionRepository.java
+│   │   │   │   ├── ClarificationRepository.java
+│   │   │   │   ├── TestCaseRepository.java
+│   │   │   │   ├── BugRepository.java
+│   │   │   │   └── AuditLogRepository.java
+│   │   │   │
+│   │   │   ├── model/
+│   │   │   │   ├── User.java
+│   │   │   │   ├── Project.java
+│   │   │   │   ├── Requirement.java
+│   │   │   │   ├── RequirementVersion.java
+│   │   │   │   ├── Clarification.java
+│   │   │   │   ├── TestCase.java
+│   │   │   │   ├── Bug.java
+│   │   │   │   ├── AuditLog.java
+│   │   │   │   └── enums/
+│   │   │   │       ├── Role.java
+│   │   │   │       ├── Priority.java
+│   │   │   │       ├── RequirementStatus.java
+│   │   │   │       ├── TestResult.java
+│   │   │   │       └── BugStatus.java
+│   │   │   │
+│   │   │   ├── dto/
+│   │   │   │   ├── LoginRequest.java
+│   │   │   │   ├── RegisterRequest.java
+│   │   │   │   ├── RequirementDTO.java
+│   │   │   │   ├── TestCaseDTO.java
+│   │   │   │   ├── BugDTO.java
+│   │   │   │   ├── CoverageSummaryDTO.java
+│   │   │   │   └── TraceabilityRowDTO.java
+│   │   │   │
+│   │   │   └── exception/
+│   │   │       ├── GlobalExceptionHandler.java
+│   │   │       ├── ResourceNotFoundException.java
+│   │   │       └── InvalidStatusTransitionException.java
+│   │   │
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       ├── application-dev.properties
+│   │       ├── schema.sql
+│   │       ├── data.sql
+│   │       └── static/
+│   │           ├── login.html
+│   │           ├── register.html
+│   │           ├── dashboard.html
+│   │           ├── projects.html
+│   │           ├── requirements.html
+│   │           ├── requirement-detail.html
+│   │           ├── testcases.html
+│   │           ├── bugs.html
+│   │           ├── traceability.html
+│   │           ├── audit.html
+│   │           ├── css/
+│   │           │   ├── main.css
+│   │           │   ├── layout.css
+│   │           │   └── components.css
+│   │           ├── js/
+│   │           │   ├── api.js
+│   │           │   ├── auth.js
+│   │           │   ├── dashboard.js
+│   │           │   ├── requirements.js
+│   │           │   ├── testcases.js
+│   │           │   ├── bugs.js
+│   │           │   ├── traceability.js
+│   │           │   └── utils.js
+│   │           └── images/
+│   │
+│   └── test/java/com/reqtrace/
+│       ├── service/
+│       │   ├── CoverageServiceTest.java
+│       │   ├── RequirementServiceTest.java
+│       │   └── VersionServiceTest.java
+│       └── controller/
+│           └── RequirementControllerTest.java
