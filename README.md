@@ -179,7 +179,7 @@ ReqTrace/
 
 ## 👩‍💻 Author
 
-**Your Name**
+**SIVAKAMI SREEJHA G**
 🔗 [GitHub](https://github.com/SIVAKAMISREEJHA-G) • 💼 [LinkedIn](https://www.linkedin.com/in/sivakami-sreejha-g-b19b17290/)
 
 ⭐ If you like this project, give it a star!
