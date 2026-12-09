@@ -22,25 +22,21 @@ Wait for `Started ReqTraceApplication` in the console, then open `http://localho
 *(Optional)* H2 Console is available at `http://localhost:8080/h2-console` using JDBC URL `jdbc:h2:mem:reqtrace_db`, user `sa`, and blank password.
 
 ## 4. Option B: Run with MySQL 8
-1. Create the MySQL database:
+1. *(Optional)* Create the MySQL database (or let ReqTrace auto-create `reqtrace_db`):
    ```sql
-   CREATE DATABASE reqtrace_db;
+   CREATE DATABASE IF NOT EXISTS reqtrace_db;
    ```
-2. Update credentials in `src/main/resources/application.properties`:
-   ```properties
-   spring.datasource.url=jdbc:mysql://localhost:3306/reqtrace_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-   spring.datasource.username=root
-   spring.datasource.password=YOUR_PASSWORD
-   ```
-3. Load the schema and sample seed data:
-   ```bash
-   mysql -u root -p reqtrace_db < database/schema.sql
-   mysql -u root -p reqtrace_db < database/data.sql
-   ```
-4. Start the application:
-   ```bash
+2. Set your MySQL password via environment variable (PowerShell) **or** edit `src/main/resources/application.properties`:
+   ```powershell
+   $env:DB_PASSWORD="YOUR_MYSQL_PASSWORD"
    mvn spring-boot:run
    ```
+   Or edit `src/main/resources/application.properties` directly:
+   ```properties
+   spring.datasource.username=${DB_USERNAME:root}
+   spring.datasource.password=${DB_PASSWORD:YOUR_MYSQL_PASSWORD}
+   ```
+   `schema.sql` and `data.sql` run automatically on startup (you can also load `database/schema.sql` and `database/data.sql` manually via MySQL CLI if preferred).
 
 ## 5. Open the Application
 Navigate to **http://localhost:8080** (redirects to `/dashboard.html` or `/login.html`).
